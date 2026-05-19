@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA — Prototype</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0d0b1e; color: #fff; min-height: 100vh; padding: 1.5rem; }
+  .app { max-width: 680px; margin: 0 auto; }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #1a1730; border: 0.5px solid #2e2a50; border-radius: 12px; margin-bottom: 1.5rem; }
+  .logo { font-size: 18px; font-weight: 600; color: #9f97e8; letter-spacing: 3px; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .tab { padding: 6px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; border: none; background: transparent; color: #aaa; transition: all 0.15s; }
+  .tab.active { background: #2a2450; color: #9f97e8; font-weight: 500; }
+  .tab:hover:not(.active) { background: #1e1a3a; color: #ccc; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .card { background: #1a1730; border: 0.5px solid #2e2a50; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+  .section-title { font-size: 16px; font-weight: 500; color: #fff; margin-bottom: 4px; }
+  .section-sub { font-size: 13px; color: #888; margin-bottom: 1.25rem; }
+  .wizard-step { display: none; }
+  .wizard-step.active { display: block; }
+  .step-indicator { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+  .step-dot { width: 8px; height: 8px; border-radius: 50%; background: #2e2a50; transition: all 0.2s; }
+  .step-dot.done { background: #7F77DD; }
+  .step-dot.current { background: #D4537E; width: 24px; border-radius: 4px; }
+  .question { font-size: 15px; font-weight: 500; color: #fff; margin-bottom: 1rem; }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.25rem; }
+  .option-btn { padding: 12px; border: 0.5px solid #2e2a50; border-radius: 8px; font-size: 13px; cursor: pointer; background: #13112a; color: #ccc; text-align: left; transition: all 0.15s; }
+  .option-btn:hover { border-color: #7F77DD; background: #1e1a40; color: #b0abf0; }
+  .option-btn.selected { border-color: #7F77DD; background: #1e1a40; color: #b0abf0; font-weight: 500; }
+  textarea { width: 100%; padding: 10px 12px; border: 0.5px solid #2e2a50; border-radius: 8px; font-size: 14px; margin-bottom: 1.25rem; background: #13112a; color: #fff; resize: none; font-family: inherit; }
+  textarea:focus { outline: none; border-color: #7F77DD; }
+  .btn-primary { padding: 10px 20px; background: #7F77DD; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; width: 100%; transition: background 0.15s; }
+  .btn-primary:hover { background: #534AB7; }
+  .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1rem; }
+  .metric { background: #1a1730; border: 0.5px solid #2e2a50; border-radius: 8px; padding: 1rem; }
+  .metric-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+  .metric-val { font-size: 22px; font-weight: 500; }
+  .metric-val.purple { color: #9f97e8; }
+  .metric-val.pink { color: #e0729a; }
+  .metric-val.teal { color: #3dcaa5; }
+  .narrative-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 0.5px solid #2e2a50; }
+  .narrative-item:last-child { border-bottom: none; }
+  .platform-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .badge-ig { background: #3a1e2e; color: #e0729a; }
+  .badge-tt { background: #1e1a3a; color: #9f97e8; }
+  .badge-li { background: #0e2035; color: #5badeb; }
+  .narrative-text { font-size: 13px; color: #ccc; line-height: 1.5; }
+  .narrative-day { font-size: 11px; color: #666; margin-top: 3px; }
+  .roi-bar-wrap { margin: 10px 0; }
+  .roi-label { display: flex; justify-content: space-between; font-size: 12px; color: #888; margin-bottom: 4px; }
+  .roi-bar { height: 8px; background: #13112a; border-radius: 4px; overflow: hidden; }
+  .roi-fill { height: 100%; border-radius: 4px; }
+  .brand-pill { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; margin: 4px; }
+  .identity-section { margin-bottom: 1rem; }
+  .identity-label { font-size: 11px; font-weight: 500; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .result-card { background: #1e1a40; border: 0.5px solid #534AB7; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+  .moat-bar-wrap { display: flex; align-items: center; gap: 12px; }
+  .moat-bar { flex: 1; height: 10px; background: #13112a; border-radius: 5px; overflow: hidden; }
+  .moat-fill { height: 100%; background: linear-gradient(90deg, #7F77DD, #D4537E); border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="nav">
+    <span class="logo">AURA</span>
+    <div class="nav-tabs">
+      <button class="tab active" onclick="showScreen('identity')">Identity</button>
+      <button class="tab" onclick="showScreen('narrative')">Narrative</button>
+      <button class="tab" onclick="showScreen('dashboard')">Dashboard</button>
+    </div>
+  </div>
+
+  <!-- IDENTITY BUILDER -->
+  <div id="screen-identity" class="screen active">
+    <div class="card">
+      <div class="section-title">Identity builder</div>
+      <div class="section-sub">Tell us your story — we'll build your brand architecture.</div>
+      <div class="step-indicator">
+        <div class="step-dot done" id="dot0"></div>
+        <div class="step-dot current" id="dot1"></div>
+        <div class="step-dot" id="dot2"></div>
+        <div class="step-dot" id="dot3"></div>
+      </div>
+
+      <div class="wizard-step active" id="step1">
+        <div class="question">What kind of creator are you?</div>
+        <div class="options-grid">
+          <button class="option-btn" onclick="selectOption(this)"><i class="ti ti-palette" style="margin-right:6px;color:#9f97e8"></i>Visual artist</button>
+          <button class="option-btn" onclick="selectOption(this)"><i class="ti ti-tools" style="margin-right:6px;color:#9f97e8"></i>Artisan / maker</button>
+          <button class="option-btn" onclick="selectOption(this)"><i class="ti ti-device-laptop" style="margin-right:6px;color:#9f97e8"></i>Digital freelancer</button>
+          <button class="option-btn" onclick="selectOption(this)"><i class="ti ti-building-store" style="margin-right:6px;color:#9f97e8"></i>Solopreneur</button>
+        </div>
+        <button class="btn-primary" onclick="nextStep()">Continue →</button>
+      </div>
+
+      <div class="wizard-step" id="step2">
+        <div class="question">Describe your craft in one sentence.</div>
+        <textarea rows="3" placeholder="e.g. I make handcrafted ceramic tableware inspired by organic Japanese forms…"></textarea>
+        <button class="btn-primary" onclick="nextStep()">Continue →</button>
+      </div>
+
+      <div class="wizard-step" id="step3">
+        <div class="question">What's your biggest challenge right now?</div>
+        <div class="options-grid">
+          <button class="option-btn" onclick="selectOption(this)">Finding the right audience</button>
+          <button class="option-btn" onclick="selectOption(this)">Telling my story online</button>
+          <button class="option-btn" onclick="selectOption(this)">Competing with bigger brands</button>
+          <button class="option-btn" onclick="selectOption(this)">Knowing what content to post</button>
+        </div>
+        <button class="btn-primary" onclick="nextStep()">Continue →</button>
+      </div>
+
+      <div class="wizard-step" id="step4">
+        <div class="result-card">
+          <div style="font-size:13px;color:#9f97e8;font-weight:500;margin-bottom:12px;">✦ Your AURA identity profile</div>
+          <div class="identity-section">
+            <div class="identity-label">Brand archetype</div>
+            <div style="font-size:15px;font-weight:500;color:#c8c4f8">The Authentic Maker</div>
+          </div>
+          <div class="identity-section">
+            <div class="identity-label">Core values</div>
+            <span class="brand-pill" style="background:#1e1a40;color:#9f97e8">Craftsmanship</span>
+            <span class="brand-pill" style="background:#0e2a20;color:#3dcaa5">Authenticity</span>
+            <span class="brand-pill" style="background:#2e1020;color:#e0729a">Intimacy</span>
+          </div>
+          <div class="identity-section">
+            <div class="identity-label">Audience match</div>
+            <div style="font-size:13px;color:#aaa">Conscious consumers aged 25–40 who value handmade goods and the human story behind them.</div>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="showScreen('narrative')">Build my narrative roadmap →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NARRATIVE ENGINE -->
+  <div id="screen-narrative" class="screen">
+    <div class="card">
+      <div class="section-title">Narrative engine</div>
+      <div class="section-sub">Your personalised cross-platform content roadmap for this week.</div>
+      <div class="narrative-item">
+        <span class="platform-badge badge-ig">Instagram</span>
+        <div>
+          <div class="narrative-text">"Show the clay before it becomes the bowl — your process IS your brand. Film a 30-second reel of your hands at work."</div>
+          <div class="narrative-day">Today · Reel · Authenticity pillar</div>
+        </div>
+      </div>
+      <div class="narrative-item">
+        <span class="platform-badge badge-tt">TikTok</span>
+        <div>
+          <div class="narrative-text">"Answer the question your audience is afraid to ask: how long does one piece actually take? Use the 'day in the studio' format."</div>
+          <div class="narrative-day">Tomorrow · Story arc · Behind-the-scenes pillar</div>
+        </div>
+      </div>
+      <div class="narrative-item">
+        <span class="platform-badge badge-li">LinkedIn</span>
+        <div>
+          <div class="narrative-text">"Write about the mistake that taught you the most about your craft. Vulnerability drives high-ticket B2B trust."</div>
+          <div class="narrative-day">Thursday · Post · Trust pillar</div>
+        </div>
+      </div>
+      <div class="narrative-item">
+        <span class="platform-badge badge-ig">Instagram</span>
+        <div>
+          <div class="narrative-text">"Feature a customer holding their piece — pair it with a one-line quote about what it means to them. Social proof done right."</div>
+          <div class="narrative-day">Saturday · Carousel · Social proof pillar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="screen-dashboard" class="screen">
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="metric-label">Aesthetic ROI score</div>
+        <div class="metric-val purple">87<span style="font-size:14px;font-weight:400">/100</span></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Audience match</div>
+        <div class="metric-val pink">74%</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">High-ticket conversions</div>
+        <div class="metric-val teal">12</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin-bottom:1rem">Aesthetic ROI breakdown</div>
+      <div class="roi-bar-wrap">
+        <div class="roi-label"><span>Visual consistency</span><span style="color:#9f97e8;font-weight:500">92%</span></div>
+        <div class="roi-bar"><div class="roi-fill" style="width:92%;background:#7F77DD"></div></div>
+      </div>
+      <div class="roi-bar-wrap">
+        <div class="roi-label"><span>Brand voice alignment</span><span style="color:#9f97e8;font-weight:500">81%</span></div>
+        <div class="roi-bar"><div class="roi-fill" style="width:81%;background:#9f97e8"></div></div>
+      </div>
+      <div class="roi-bar-wrap">
+        <div class="roi-label"><span>Audience resonance</span><span style="color:#9f97e8;font-weight:500">74%</span></div>
+        <div class="roi-bar"><div class="roi-fill" style="width:74%;background:#D4537E"></div></div>
+      </div>
+      <div class="roi-bar-wrap">
+        <div class="roi-label"><span>Premium positioning</span><span style="color:#9f97e8;font-weight:500">68%</span></div>
+        <div class="roi-bar"><div class="roi-fill" style="width:68%;background:#e0a0b8"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin-bottom:.5rem">Data moat progress</div>
+      <div class="section-sub">The more you use AURA, the more bespoke it becomes.</div>
+      <div class="moat-bar-wrap">
+        <div class="moat-bar"><div class="moat-fill" style="width:34%"></div></div>
+        <span style="font-size:13px;font-weight:500;color:#9f97e8">34% trained</span>
+      </div>
+      <div style="font-size:12px;color:#666;margin-top:6px">66 more sessions until your AURA engine is fully personalised.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+  let currentStep = 1;
+
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    const map = { identity: 0, narrative: 1, dashboard: 2 };
+    document.querySelectorAll('.tab')[map[name]].classList.add('active');
+  }
+
+  function selectOption(el) {
+    el.closest('.options-grid').querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function nextStep() {
+    document.getElementById('step' + currentStep).classList.remove('active');
+    currentStep = Math.min(currentStep + 1, 4);
+    document.getElementById('step' + currentStep).classList.add('active');
+    updateDots();
+  }
+
+  function updateDots() {
+    for (let i = 0; i < 4; i++) {
+      const dot = document.getElementById('dot' + i);
+      if (!dot) continue;
+      dot.classList.remove('done', 'current');
+      if (i < currentStep - 1) dot.classList.add('done');
+      else if (i === currentStep - 1) dot.classList.add('current');
+    }
+  }
+</script>
+</body>
+</html>
